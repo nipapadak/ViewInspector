@@ -8,7 +8,7 @@ let package = Package(
     name: "ViewInspectorRT",
     defaultLocalization: "en",
     platforms: [
-        .macOS(.v10_15), .iOS(.v12), .tvOS(.v13), .watchOS(.v7), .visionOS(.v1)
+        .macOS(.v12), .iOS(.v15), .tvOS(.v15), .watchOS(.v9), .visionOS(.v1)
     ],
     products: [
         .library(name: "ViewInspectorRT", targets: ["ViewInspectorRT"]),

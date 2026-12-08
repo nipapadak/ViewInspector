@@ -27,7 +27,7 @@ This document reflects the current status of the [ViewInspector](https://github.
 |:white_check_mark:| ButtonStyleConfiguration.Label | |
 |:technologist:| CameraView | |
 |:white_check_mark:| Canvas | `symbols view`, `colorMode: ColorRenderingMode`, `opaque: Bool`, `rendersAsynchronously: Bool` |
-|:technologist:| Chart | |
+|:white_check_mark:| Chart | opaque view: the contents are `ChartContent`, not `View`, so there is nothing to inspect inside |
 |:white_check_mark:| Color | `value: Color`, `rgba: (Float, Float, Float, Float)`, `name: String` |
 |:white_check_mark:| ColorPicker | `label view`, `select(color: Color)` |
 |:white_check_mark:| ControlGroup | |
@@ -49,7 +49,7 @@ This document reflects the current status of the [ViewInspector](https://github.
 |:white_check_mark:| EquatableView | `contained view` |
 |:technologist:| FamilyActivityPicker | |
 |:white_check_mark:| Font (*) | `size: CGFloat`, `isFixedSize: Bool`, `name: String`, `weight: Font.Weight`, `design: Font.Design`, `style: Font.TextStyle` |
-|:white_check_mark:| ForEach | `contained view`, `callOnDelete`, `callOnMove`, `callOnInsert` |
+|:white_check_mark:| ForEach | `contained view`, `callOnDelete`, `callOnMove`, `callOnInsert`, `ForEach(subviews:)`, `ForEach(sections:)` |
 |:white_check_mark:| Form | `contained view` |
 |:technologist:| Gauge | |
 |:white_check_mark:| FullScreenCover | `dismiss()` |
@@ -57,7 +57,7 @@ This document reflects the current status of the [ViewInspector](https://github.
 |:white_check_mark:| GlassEffectContainer | `contained view`, `spacing: CGFloat?` |
 |:white_check_mark:| Grid | `alignment: Alignment`, `horizontalSpacing: CGFloat?`, `verticalSpacing: CGFloat?` |
 |:white_check_mark:| GridRow | `alignment: VerticalAlignment?` |
-|:white_check_mark:| Group | `contained view` |
+|:white_check_mark:| Group | `contained view`, `Group(subviews:)`, `Group(sections:)` |
 |:white_check_mark:| GroupBox | `contained view`, `label view` |
 |:white_check_mark:| HSplitView | `contained view` |
 |:white_check_mark:| HStack | `contained view`, `alignment: VerticalAlignment`, `spacing: CGFloat?` |
@@ -125,7 +125,6 @@ This document reflects the current status of the [ViewInspector](https://github.
 |:white_check_mark:| Tab | `contained view`, `labelView()`, `role()` |
 |:technologist:| Table | |
 |:white_check_mark:| TabView | `contained view` |
-|:technologist:| Table | |
 |:white_check_mark:| Text | `string(locale: Locale) -> String`, `attributes: TextAttributes`, `attributedString: AttributedString`, `images: [Image]` |
 |:white_check_mark:| TextEditor | `input: String`, `setInput(_: String)`, `attributedInput: AttributedString`, `setInput(_: AttributedString)`, `selection: TextSelection?`, `setSelection(_: TextSelection?)`, `attributedSelection: AttributedTextSelection?`, `setSelection(_: AttributedTextSelection)` |
 |:white_check_mark:| TextField | `label view`, `prompt`, `callOnEditingChanged()`, `callOnCommit()`, `input: String`, `setInput(_: String)` |
@@ -159,7 +158,6 @@ This document reflects the current status of the [ViewInspector](https://github.
 |:technologist:| `@FocusedObject` |
 |:technologist:| `@FocusedValue` |
 |:technologist:| `@FocusState` |
-|:technologist:| `@FocusedValue` |
 |:white_check_mark:| `@GestureState` |
 |:technologist:| `@Namespace` |
 |:technologist:| `@NSApplicationDelegateAdaptor` |
@@ -223,8 +221,11 @@ This document reflects the current status of the [ViewInspector](https://github.
 |:white_check_mark:| `func offset(...) -> some View` |
 |:white_check_mark:| `func edgesIgnoringSafeArea(Edge.Set) -> some View` |
 |:white_check_mark:| `func coordinateSpace<T>(name: T) -> some View` |
-|:technologist:| `func ignoresSafeArea(SafeAreaRegions, edges: Edge.Set) -> some View` |
-|:technologist:| `func safeAreaInset(edge: VerticalEdge, alignment: HorizontalAlignment, spacing: CGFloat?, content: () -> V) -> some View` |
+|:white_check_mark:| `func ignoresSafeArea(SafeAreaRegions, edges: Edge.Set) -> some View` |
+|:white_check_mark:| `func safeAreaInset(edge: VerticalEdge, alignment: HorizontalAlignment, spacing: CGFloat?, content: () -> V) -> some View` |
+|:white_check_mark:| `func safeAreaInset(edge: HorizontalEdge, alignment: VerticalAlignment, spacing: CGFloat?, content: () -> V) -> some View` |
+|:white_check_mark:| `func safeAreaBar(edge: VerticalEdge, alignment: HorizontalAlignment, spacing: CGFloat?, content: () -> V) -> some View` |
+|:white_check_mark:| `func safeAreaBar(edge: HorizontalEdge, alignment: VerticalAlignment, spacing: CGFloat?, content: () -> V) -> some View` |
 |:technologist:| `func alignmentGuide(...) -> some View` |
 |:white_check_mark:| `func padding(...) -> some View` |
 |:technologist:| `func scenePadding(_ edges: Edge.Set) -> some View` |
@@ -297,8 +298,8 @@ This document reflects the current status of the [ViewInspector](https://github.
 | Status | Modifier |
 |:---:|---|
 |:white_check_mark:| `func blendMode(BlendMode) -> some View` |
-|:technologist:| `func compositingGroup() -> some View` |
-|:technologist:| `func drawingGroup(opaque: Bool, colorMode: ColorRenderingMode) -> some View` |
+|:white_check_mark:| `func compositingGroup() -> some View` |
+|:white_check_mark:| `func drawingGroup(opaque: Bool, colorMode: ColorRenderingMode) -> some View` |
 
 ### Adding Animations to a View
 
@@ -341,16 +342,18 @@ This document reflects the current status of the [ViewInspector](https://github.
 |:white_check_mark:| `func onDisappear(perform: (() -> Void)?) -> some View` |
 |:white_check_mark:| `func onCutCommand(perform: (() -> [NSItemProvider])?) -> some View` |
 |:white_check_mark:| `func onCopyCommand(perform: (() -> [NSItemProvider])?) -> some View` |
-|:technologist:| `func onPasteCommand(...) -> some View` |
+|:white_check_mark:| `func onPasteCommand(...) -> some View` |
 |:white_check_mark:| `func onDeleteCommand(perform: (() -> Void)?) -> some View` |
 |:white_check_mark:| `func onMoveCommand(perform: ((MoveCommandDirection) -> Void)?) -> some View` |
 |:white_check_mark:| `func onExitCommand(perform: (() -> Void)?) -> some View` |
 |:technologist:| `func onPlayPauseCommand(perform: (() -> Void)?) -> some View` |
-|:technologist:| `func onCommand(Selector, perform: (() -> Void)?) -> some View` |
+|:white_check_mark:| `func onCommand(Selector, perform: (() -> Void)?) -> some View` |
 |:technologist:| `func onDrag(() -> NSItemProvider) -> some View` |
 |:technologist:| `func onDrop(of: [UTType], ...) -> some View` |
 |:technologist:| `func deleteDisabled(Bool) -> some View` |
 |:technologist:| `func moveDisabled(Bool) -> some View` |
+|:white_check_mark:| `func onScrollVisibilityChange(threshold: Double, (Bool) -> Void) -> some View` |
+|:technologist:| `func onScrollTargetVisibilityChange<ID>(idType: ID.Type, threshold: Double, ([ID]) -> Void) -> some View` |
 
 ### Handling Publisher Events
 
@@ -420,7 +423,8 @@ This document reflects the current status of the [ViewInspector](https://github.
 | Status | Modifier |
 |:---:|---|
 |:white_check_mark:| `func environmentObject<B>(B) -> some View` |
-|:technologist:| `func environment<V>(WritableKeyPath<EnvironmentValues, V>, V) -> some View` |
+|:white_check_mark:| `func environment<T>(T?) -> some View where T: AnyObject, T: Observable` |
+|:white_check_mark:| `func environment<V>(WritableKeyPath<EnvironmentValues, V>, V) -> some View` |
 |:technologist:| `func transformEnvironment<V>(WritableKeyPath<EnvironmentValues, V>, transform: (inout V) -> Void) -> some View` |
 
 ### Setting View Colors
@@ -466,16 +470,16 @@ This document reflects the current status of the [ViewInspector](https://github.
 |:white_check_mark:| `func allowsTightening(Bool) -> some View` |
 |:white_check_mark:| `func textContentType(UITextContentType?) -> some View` |
 |:technologist:| `func textContentType(UITextContentType?) -> some View` |
-|:technologist:| `func textCase(Text.Case?) -> some View` |
+|:white_check_mark:| `func textCase(Text.Case?) -> some View` |
 |:white_check_mark:| `func flipsForRightToLeftLayoutDirection(Bool) -> some View` |
 |:white_check_mark:| `func autocapitalization(UITextAutocapitalizationType) -> some View` |
 |:white_check_mark:| `func disableAutocorrection(Bool?) -> some View` |
 |:technologist:| `func monospacedDigit() -> some View` |
 |:technologist:| `func textInputAutocapitalization(_ autocapitalization: TextInputAutocapitalization?) -> some View` |
-|:technologist:| `func onSubmit(of triggers: SubmitTriggers, _ action: @escaping (() -> Void)) -> some View` |
-|:technologist:| `func submitLabel(_ submitLabel: SubmitLabel) -> some View` |
+|:white_check_mark:| `func onSubmit(of triggers: SubmitTriggers, _ action: @escaping (() -> Void)) -> some View` |
+|:white_check_mark:| `func submitLabel(_ submitLabel: SubmitLabel) -> some View` |
 |:technologist:| `func submitScope(_ isBlocking: Bool) -> some View` |
-|:technologist:| `func textSelection<S>(_ selectability: S) -> some View` |
+|:white_check_mark:| `func textSelection<S>(_ selectability: S) -> some View` |
 
 ### Redacting Content
 
@@ -515,7 +519,6 @@ This document reflects the current status of the [ViewInspector](https://github.
 |:white_check_mark:| `func toggleStyle<S>(S) -> some View` |
 |:technologist:| `func controlGroupStyle<S>(S) -> some View` |
 |:technologist:| `func gaugeStyle<S>(S) -> some View` |
-|:technologist:| `func signInWithAppleButtonStyle(S) -> some View` |
 |:technologist:| `func buttonBorderShape(_ shape: ButtonBorderShape) -> some View` |
 
 ### Configuring a List View
@@ -608,8 +611,8 @@ This document reflects the current status of the [ViewInspector](https://github.
 |:technologist:| `func accessibilityElement(children: AccessibilityChildBehavior) -> some View` |
 |:technologist:| `func accessibilityChildren<V>(children: () -> V) -> some View` |
 |:technologist:| `func accessibilityInputLabels(...) -> some View` |
-|:technologist:| `func accessibilityAddTraits(AccessibilityTraits) -> some View` |
-|:technologist:| `func accessibilityRemoveTraits(AccessibilityTraits) -> some View` |
+|:white_check_mark:| `func accessibilityAddTraits(AccessibilityTraits) -> some View` |
+|:white_check_mark:| `func accessibilityRemoveTraits(AccessibilityTraits) -> some View` |
 |:technologist:| `func accessibilityLinkedGroup<ID>(id: ID, in: Namespace.ID) -> some View` |
 |:technologist:| `func accessibilityShowsLargeContentViewer(...) -> some View` |
 |:technologist:| `func speechAdjustedPitch(_ value: Double) -> some View` |
