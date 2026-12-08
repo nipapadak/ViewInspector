@@ -359,7 +359,7 @@ Here is a code snippet that you need to include in the **build** target to make 
 import Combine
 import SwiftUI
 
-internal final class Inspection<V> {
+internal final class Inspection<V>: @unchecked Sendable {
 
     let notice = PassthroughSubject<UInt, Never>()
     var callbacks = [UInt: (V) -> Void]()
@@ -373,6 +373,8 @@ internal final class Inspection<V> {
 ```
 
 This code is intentionally not included in the **ViewInspector** so that your build target could remain independent from the framework, and since it requires `internal` access level it doesn't leave a trace.
+
+> Note: `InspectionEmissary` requires conformance to `Sendable`. Since the conformance is added in a separate extension in the **test target**, Swift 6 requires the `Inspection<V>` class itself to already satisfy `Sendable` at its declaration site — hence the `@unchecked Sendable` above. Without it you'll see errors like *"conformance to 'Sendable' must occur in the same source file as generic class 'Inspection'"*.
 
 After you add that `class Inspection<V>` to the build target, you should extend it in the **test target** with conformance to `InspectionEmissary` protocol:
 
@@ -482,6 +484,52 @@ For the case of `@Environment` or `@EnvironmentObject`, you can perform the inje
 ```swift
 ViewHosting.host(view: sut.environmentObject(...))
 ```
+
+Objects taken from the environment with the `@Observable` macro are supported as well, and they don't require hosting the view: the injection works with synchronous inspection:
+
+```swift
+@Observable class Router {
+    var routes: [Route] = []
+}
+
+struct LoginScreen: View {
+
+    @Environment(Router.self) private var router
+
+    var body: some View {
+        Button("Login") { router.navigate(to: .dashboard) }
+    }
+}
+
+// The test:
+let router = Router()
+let sut = LoginScreen().environment(router)
+try sut.inspect().find(button: "Login").tap()
+XCTAssertEqual(router.routes, [.dashboard])
+```
+
+Values of any type provided with `.environment(keyPath, value)` are injected in the `@Environment(keyPath)` properties of the views underneath, so the views' `body` reads the injected value instead of the `EnvironmentKey`'s default one. This works without hosting the view as well:
+
+```swift
+struct ProfileScreen: View {
+
+    @Environment(\.isPremiumUser) private var isPremiumUser
+
+    var body: some View {
+        if isPremiumUser {
+            Text("Premium")
+        } else {
+            Button("Upgrade") { ... }
+        }
+    }
+}
+
+// The test:
+let sut = ProfileScreen().environment(\.isPremiumUser, true)
+XCTAssertNoThrow(try sut.inspect().find(text: "Premium"))
+```
+
+The innermost `.environment(keyPath, value)` modifier takes precedence, just like it does in the running app. Properties not covered by a modifier keep reading the `EnvironmentKey`'s default value.
 
 ## Custom **ViewModifier**
 

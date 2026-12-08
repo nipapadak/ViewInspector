@@ -93,7 +93,7 @@ final class ViewEventsTests: XCTestCase {
     func testOnChangeOldValueNewValueInspection() throws {
         guard #available(iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0, *)
         else { throw XCTSkip() }
-        let val = Optional(Inspector.TestValue(value: "initial"))
+        let val = Optional(Inspector.TestValue(value: "inferred type"))
         let exp = XCTestExpectation(description: #function)
         let sut = EmptyView().padding().onChange(of: val) { oldValue, newValue in
             XCTAssertEqual(oldValue, Inspector.TestValue(value: "initial"))
@@ -101,7 +101,10 @@ final class ViewEventsTests: XCTestCase {
             exp.fulfill()
         }.padding()
         try sut.inspect().emptyView()
-            .callOnChange(oldValue: val, newValue: Inspector.TestValue(value: "expected"))
+            .callOnChange(
+                oldValue: Inspector.TestValue(value: "initial"),
+                newValue: Inspector.TestValue(value: "expected")
+            )
         wait(for: [exp], timeout: 0.1)
     }
 
@@ -283,6 +286,87 @@ final class ViewEventsTests: XCTestCase {
     }
 }
 
+// MARK: - ViewScrollEventsTests
+
+@MainActor
+final class ViewScrollEventsTests: XCTestCase {
+
+    func testOnScrollVisibilityChange() throws {
+        guard #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+        else { throw XCTSkip() }
+        let sut = EmptyView().onScrollVisibilityChange { _ in }
+        XCTAssertNoThrow(try sut.inspect().emptyView())
+    }
+
+    func testOnScrollVisibilityChangeInspection() throws {
+        guard #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+        else { throw XCTSkip() }
+        let exp1 = XCTestExpectation(description: "\(#function)_visible")
+        let exp2 = XCTestExpectation(description: "\(#function)_hidden")
+        let sut = ScrollView {
+            VStack {
+                Text("abc")
+                    .onScrollVisibilityChange { isVisible in
+                        if isVisible {
+                            exp1.fulfill()
+                        } else {
+                            exp2.fulfill()
+                        }
+                    }
+            }
+        }
+        let text = try sut.inspect().find(text: "abc")
+        try text.callOnScrollVisibilityChange(true)
+        try text.callOnScrollVisibilityChange(false)
+        wait(for: [exp1, exp2], timeout: 0.1)
+    }
+
+    func testOnScrollVisibilityChangeArgumentDelivery() throws {
+        guard #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+        else { throw XCTSkip() }
+        var received: [Bool] = []
+        let sut = EmptyView().onScrollVisibilityChange { received.append($0) }
+        let view = try sut.inspect().emptyView()
+        try view.callOnScrollVisibilityChange(false)
+        try view.callOnScrollVisibilityChange(true)
+        try view.callOnScrollVisibilityChange(false)
+        XCTAssertEqual(received, [false, true, false])
+    }
+
+    func testOnScrollVisibilityChangeMultipleModifiers() throws {
+        guard #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+        else { throw XCTSkip() }
+        var received: [String] = []
+        let sut = EmptyView()
+            .onScrollVisibilityChange(threshold: 0.1) { received.append("first: \($0)") }
+            .onScrollVisibilityChange(threshold: 0.9) { received.append("second: \($0)") }
+        let view = try sut.inspect().emptyView()
+        XCTAssertEqual(try view.onScrollVisibilityChangeThreshold(), 0.1)
+        XCTAssertEqual(try view.onScrollVisibilityChangeThreshold(index: 1), 0.9)
+        try view.callOnScrollVisibilityChange(true)
+        try view.callOnScrollVisibilityChange(false, index: 1)
+        XCTAssertEqual(received, ["first: true", "second: false"])
+    }
+
+    func testOnScrollVisibilityChangeThreshold() throws {
+        guard #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+        else { throw XCTSkip() }
+        let sut = EmptyView().padding()
+            .onScrollVisibilityChange(threshold: 0.3) { _ in }
+            .padding()
+        XCTAssertEqual(try sut.inspect().emptyView().onScrollVisibilityChangeThreshold(), 0.3)
+    }
+
+    func testOnScrollVisibilityChangeMissingModifierError() throws {
+        guard #available(iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, *)
+        else { throw XCTSkip() }
+        let sut = EmptyView().padding()
+        XCTAssertThrows(
+            try sut.inspect().emptyView().callOnScrollVisibilityChange(true),
+            "EmptyView does not have 'onScrollVisibilityChange' modifier")
+    }
+}
+
 // MARK: - ViewPublisherEventsTests
 
 @MainActor
@@ -303,7 +387,7 @@ private extension Inspector {
     }
 }
 
-private final class XCFlagExpectation: XCTestExpectation {
+private final class XCFlagExpectation: XCTestExpectation, @unchecked Sendable {
     
     private(set) var isFulfilled: Bool = false
 
